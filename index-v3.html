@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pixel Playground — Arcade</title>
+  <style>
+    :root {
+      --bg-black: #05070c;
+      --navy-dark: #0a1122;
+      --navy-card: #0f1933;
+      --navy-hover: #162447;
+      --navy-border: #1e315c;
+      --accent-blue: #3b82f6;
+      --accent-glow: rgba(59, 130, 246, 0.35);
+      --accent-ice: #93c5fd;
+      --text-main: #f1f5f9;
+      --text-muted: #64748b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top, var(--navy-dark) 0%, var(--bg-black) 70%);
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      padding: 24px 16px;
+    }
+
+    /* Top Navigation / Player Bar */
+    #bar {
+      width: 100%;
+      max-width: 900px;
+      background: rgba(15, 25, 51, 0.75);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--navy-border);
+      border-radius: 12px;
+      padding: 12px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+      gap: 10px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+    }
+
+    #p-info {
+      color: var(--text-main);
+      font-weight: 600;
+      font-size: 0.9rem;
+      letter-spacing: 0.5px;
+    }
+
+    #p-pts {
+      color: var(--accent-ice);
+      font-weight: 600;
+      font-size: 0.9rem;
+      margin-left: 8px;
+    }
+
+    .bar-btns {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Sleek Buttons */
+    .btn {
+      background: var(--accent-blue);
+      color: #ffffff;
+      border: 1px solid transparent;
+      padding: 7px 14px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .btn:hover {
+      background: #2563eb;
+      box-shadow: 0 0 14px var(--accent-glow);
+    }
+    .btn.sec {
+      background: var(--navy-dark);
+      color: var(--accent-ice);
+      border: 1px solid var(--navy-border);
+    }
+    .btn.sec:hover {
+      background: var(--navy-hover);
+      border-color: var(--accent-blue);
+    }
+    .btn.danger {
+      background: #172038;
+      color: #94a3b8;
+      border: 1px solid var(--navy-border);
+    }
+    .btn.danger:hover {
+      background: #dc2626;
+      color: #ffffff;
+      border-color: #dc2626;
+    }
+
+    /* Modals */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 4, 10, 0.85);
+      backdrop-filter: blur(6px);
+      justify-content: center;
+      align-items: center;
+      z-index: 99;
+      padding: 16px;
+    }
+    .mbox {
+      background: var(--navy-card);
+      border: 1px solid var(--navy-border);
+      border-radius: 14px;
+      padding: 24px;
+      width: 100%;
+      max-width: 380px;
+      text-align: center;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.8);
+    }
+    .mbox h2 {
+      color: var(--text-main);
+      font-size: 1.2rem;
+      margin-bottom: 12px;
+      letter-spacing: 1px;
+    }
+    .mbox input {
+      width: 100%;
+      padding: 10px 12px;
+      margin: 8px 0;
+      background: var(--bg-black);
+      border: 1px solid var(--navy-border);
+      color: var(--text-main);
+      border-radius: 8px;
+      font-size: 0.9rem;
+    }
+    .mbox input:focus {
+      outline: none;
+      border-color: var(--accent-blue);
+    }
+    .modal-btns {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      margin-top: 12px;
+    }
+    #check-results {
+      text-align: left;
+      background: var(--bg-black);
+      border: 1px solid var(--navy-border);
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 0.85rem;
+      line-height: 1.6;
+      margin-top: 8px;
+    }
+
+    /* Header */
+    h1 {
+      font-size: 2.2rem;
+      font-weight: 800;
+      letter-spacing: 3px;
+      margin-bottom: 20px;
+      background: linear-gradient(90deg, #ffffff 0%, var(--accent-ice) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* 20-Slot Grid */
+    .menu {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 10px;
+      width: 100%;
+      max-width: 900px;
+      margin-bottom: 28px;
+    }
+    .gbtn {
+      background: var(--navy-card);
+      color: var(--text-main);
+      border: 1px solid var(--navy-border);
+      padding: 10px 12px;
+      font-weight: 600;
+      cursor: pointer;
+      border-radius: 8px;
+      text-align: left;
+      font-size: 0.85rem;
+      transition: all 0.18s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .gbtn .btn-best {
+      font-size: 0.72rem;
+      color: var(--accent-ice);
+    }
+    .gbtn.ready {
+      border-left: 3px solid var(--accent-blue);
+    }
+    .gbtn.empty {
+      background: rgba(10, 17, 34, 0.5);
+      color: var(--text-muted);
+      border: 1px dashed #1a2847;
+    }
+    .gbtn:hover {
+      background: var(--navy-hover);
+      border-color: var(--accent-blue);
+      transform: translateY(-1px);
+    }
+    .gbtn.active {
+      background: var(--accent-blue);
+      color: #ffffff;
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 16px var(--accent-glow);
+    }
+    .gbtn.active .btn-best {
+      color: #ffffff;
+    }
+
+    /* Arcade Screen Container */
+    #cab {
+      background: var(--navy-card);
+      border: 1px solid var(--navy-border);
+      border-radius: 16px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      max-width: 480px;
+      width: 100%;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.75);
+    }
+    #hud {
+      display: flex;
+      justify-content: space-between;
+      width: 100%;
+      margin-bottom: 12px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--accent-ice);
+      letter-spacing: 0.5px;
+    }
+    #g-title {
+      color: var(--text-main);
+    }
+    #scr {
+      width: 400px;
+      height: 400px;
+      max-width: 100%;
+      background: var(--bg-black);
+      border: 1px solid var(--navy-border);
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.9);
+    }
+    #scr:fullscreen {
+      width: 100vw;
+      height: 100vh;
+      border-radius: 0;
+      background: var(--bg-black);
+    }
+    #scr:fullscreen canvas {
+      width: auto;
+      height: 95vh;
+      max-width: 95vw;
+      border: 1px solid var(--navy-border);
+    }
+    #scr:fullscreen iframe {
+      width: 100vw;
+      height: 100vh;
+    }
+    canvas, iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+    #frm { display: none; }
+    #hint {
+      margin-top: 12px;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      text-align: center;
+    }
+    .ctrls {
+      display: flex;
+      gap: 10px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation & File Controls -->
+  <div id="bar">
+    <div><span id="p-info">GUEST MODE</span><span id="p-pts"></span></div>
+    <div class="bar-btns">
+      <button class="btn sec" onclick="runSelfCheck()">Self Check</button>
+      <button class="btn" onclick="document.getElementById('load-game-input').click()">+ Load Game File</button>
+      <input type="file" id="load-game-input" accept=".html,.htm,.js" style="display:none" onchange="loadGameFileIntoSlot(event)" />
+      <button class="btn sec" id="exp-btn" style="display:none" onclick="exportSave()">Save Progress</button>
+      <button class="btn sec" onclick="document.getElementById('imp').click()">Load Progress</button>
+      <input type="file" id="imp" accept=".json" style="display:none" onchange="importSave(event)" />
+      <button class="btn" id="in-btn" onclick="document.getElementById('modal').style.display='flex'">Sign In</button>
+      <button class="btn danger" id="out-btn" style="display:none" onclick="signOut()">Sign Out</button>
+    </div>
+  </div>
+
+  <!-- Sign-In Modal -->
+  <div id="modal" class="modal-overlay">
+    <div class="mbox">
+      <h2>PLAYER SIGN IN</h2>
+      <input id="u-in" placeholder="Username" maxlength="16" />
+      <input id="p-in" type="password" placeholder="4-Digit PIN (optional)" maxlength="4" />
+      <div id="err" style="color:#ef4444;font-size:0.8rem;min-height:18px"></div>
+      <div class="modal-btns">
+        <button class="btn" onclick="signIn()">Start Playing</button>
+        <button class="btn danger" onclick="document.getElementById('modal').style.display='none'">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Self Check Modal -->
+  <div id="check-modal" class="modal-overlay">
+    <div class="mbox">
+      <h2>ARCADE SELF CHECK</h2>
+      <div id="check-results"></div>
+      <div class="modal-btns">
+        <button class="btn" onclick="document.getElementById('check-modal').style.display='none'">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <h1>PIXEL PLAYGROUND</h1>
+
+  <!-- 20 Slot Buttons -->
+  <div class="menu" id="menu">
+    <button class="gbtn empty active" data-slot="0" onclick="selectSlot(0)">1. Slot 1</button>
+    <button class="gbtn empty" data-slot="1" onclick="selectSlot(1)">2. Slot 2</button>
+    <button class="gbtn empty" data-slot="2" onclick="selectSlot(2)">3. Slot 3</button>
+    <button class="gbtn empty" data-slot="3" onclick="selectSlot(3)">4. Slot 4</button>
+    <button class="gbtn empty" data-slot="4" onclick="selectSlot(4)">5. Slot 5</button>
+    <button class="gbtn empty" data-slot="5" onclick="selectSlot(5)">6. Slot 6</button>
+    <button class="gbtn empty" data-slot="6" onclick="selectSlot(6)">7. Slot 7</button>
+    <button class="gbtn empty" data-slot="7" onclick="selectSlot(7)">8. Slot 8</button>
+    <button class="gbtn empty" data-slot="8" onclick="selectSlot(8)">9. Slot 9</button>
+    <button class="gbtn empty" data-slot="9" onclick="selectSlot(9)">10. Slot 10</button>
+    <button class="gbtn empty" data-slot="10" onclick="selectSlot(10)">11. Slot 11</button>
+    <button class="gbtn empty" data-slot="11" onclick="selectSlot(11)">12. Slot 12</button>
+    <button class="gbtn empty" data-slot="12" onclick="selectSlot(12)">13. Slot 13</button>
+    <button class="gbtn empty" data-slot="13" onclick="selectSlot(13)">14. Slot 14</button>
+    <button class="gbtn empty" data-slot="14" onclick="selectSlot(14)">15. Slot 15</button>
+    <button class="gbtn empty" data-slot="15" onclick="selectSlot(15)">16. Slot 16</button>
+    <button class="gbtn empty" data-slot="16" onclick="selectSlot(16)">17. Slot 17</button>
+    <button class="gbtn empty" data-slot="17" onclick="selectSlot(17)">18. Slot 18</button>
+    <button class="gbtn empty" data-slot="18" onclick="selectSlot(18)">19. Slot 19</button>
+    <button class="gbtn empty" data-slot="19" onclick="selectSlot(19)">20. Slot 20</button>
+  </div>
+
+  <!-- Game Screen Container -->
+  <div id="cab">
+    <div id="hud">
+      <span id="g-title">1. SLOT 1</span>
+      <span id="g-best">BEST: 0</span>
+      <span id="g-score">SCORE: 0</span>
+    </div>
+    <div id="scr">
+      <canvas id="cv" width="400" height="400"></canvas>
+      <iframe id="frm" allowfullscreen></iframe>
+    </div>
+    <div id="hint">Select a slot and click "+ Load Game File" to load a downloaded game</div>
+    <div class="ctrls">
+      <button class="btn danger" onclick="restart()">Restart</button>
+      <button class="btn sec" onclick="clearCurrentSlot()">Clear Slot</button>
+      <button class="btn" onclick="fullScreen()">Full Screen</button>
+    </div>
+  </div>
+
+  <script>
+    let activeSlotIndex = 0;
+    const CUSTOM_GAMES_KEY = 'pixelPlaygroundCustomGames_v1';
+
+    function getCustomGames() {
+      try {
+        return JSON.parse(localStorage.getItem(CUSTOM_GAMES_KEY) || '{}');
+      } catch {
+        return {};
+      }
+    }
+
+    function saveCustomGames(data) {
+      try {
+        localStorage.setItem(CUSTOM_GAMES_KEY, JSON.stringify(data));
+      } catch (e) {
+        alert('Browser storage full! Try a smaller game file or clear an unused slot.');
+      }
+    }
+
+    function updateSlotButtonsUI() {
+      const customGames = getCustomGames();
+      const buttons = document.querySelectorAll('#menu .gbtn');
+      buttons.forEach((btn, idx) => {
+        btn.classList.toggle('active', idx === activeSlotIndex);
+        if (customGames[idx]) {
+          btn.classList.remove('empty');
+          btn.classList.add('ready');
+          btn.textContent = `${idx + 1}. ${customGames[idx].title}`;
+        } else if (!window.GAMES || !window.GAMES[idx]) {
+          btn.classList.add('empty');
+          btn.classList.remove('ready');
+          btn.textContent = `${idx + 1}. Slot ${idx + 1}`;
+        }
+      });
+    }
+
+    function drawPlaceholder(idx) {
+      const cv = document.getElementById('cv');
+      const frm = document.getElementById('frm');
+      frm.style.display = 'none';
+      frm.removeAttribute('srcdoc');
+      frm.src = 'about:blank';
+      cv.style.display = 'block';
+
+      const ctx = cv.getContext('2d');
+      ctx.clearRect(0, 0, cv.width, cv.height);
+      ctx.fillStyle = '#3b82f6';
+      ctx.font = 'bold 20px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(`SLOT #${idx + 1} READY`, 200, 165);
+      ctx.fillStyle = '#93c5fd';
+      ctx.font = '13px sans-serif';
+      ctx.fillText('Click "+ Load Game File" at the top', 200, 198);
+      ctx.fillStyle = '#64748b';
+      ctx.font = '12px sans-serif';
+      ctx.fillText('to load a downloaded .html or .js game', 200, 220);
+    }
+
+    function renderSlotContent(idx) {
+      const customGames = getCustomGames();
+      const titleEl = document.getElementById('g-title');
+      const hintEl = document.getElementById('hint');
+      const cv = document.getElementById('cv');
+      const frm = document.getElementById('frm');
+
+      if (customGames[idx]) {
+        const g = customGames[idx];
+        titleEl.textContent = `${idx + 1}. ${g.title.toUpperCase()}`;
+        hintEl.textContent = `Loaded from file: ${g.fileName}`;
+        cv.style.display = 'none';
+        frm.style.display = 'block';
+        frm.srcdoc = g.html;
+        return;
+      }
+
+      if (typeof window.loadGame === 'function') {
+        window.loadGame(idx);
+      } else {
+        titleEl.textContent = `${idx + 1}. SLOT ${idx + 1}`;
+        hintEl.textContent = 'Select a slot and click "+ Load Game File" to load a downloaded game';
+        drawPlaceholder(idx);
+      }
+    }
+
+    function selectSlot(idx) {
+      activeSlotIndex = idx;
+      updateSlotButtonsUI();
+      renderSlotContent(idx);
+    }
+
+    function loadGameFileIntoSlot(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const rawContent = e.target.result;
+        const cleanTitle = file.name.replace(/\.(html|htm|js)$/i, '').replace(/[-_]+/g, ' ');
+        let playableHtml = rawContent;
+
+        if (file.name.toLowerCase().endsWith('.js')) {
+          playableHtml = `<!DOCTYPE html><html><head><style>body{margin:0;background:#05070c;display:flex;justify-content:center;align-items:center;height:100vh;overflow:hidden;color:#fff;font-family:sans-serif;}canvas{max-width:100%;max-height:100%;}</style></head><body><canvas id="gameCanvas" width="400" height="400"></canvas><script>${rawContent}<\/script></body></html>`;
+        }
+
+        const customGames = getCustomGames();
+        customGames[activeSlotIndex] = {
+          title: cleanTitle.slice(0, 20),
+          fileName: file.name,
+          html: playableHtml
+        };
+        saveCustomGames(customGames);
+        updateSlotButtonsUI();
+        renderSlotContent(activeSlotIndex);
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function clearCurrentSlot() {
+      const customGames = getCustomGames();
+      if (customGames[activeSlotIndex]) {
+        delete customGames[activeSlotIndex];
+        saveCustomGames(customGames);
+        updateSlotButtonsUI();
+        renderSlotContent(activeSlotIndex);
+      }
+    }
+
+    function restart() {
+      const customGames = getCustomGames();
+      if (customGames[activeSlotIndex]) {
+        renderSlotContent(activeSlotIndex);
+      } else if (typeof window.restartGame === 'function') {
+        window.restartGame();
+      } else {
+        drawPlaceholder(activeSlotIndex);
+      }
+    }
+
+    function fullScreen() {
+      const scr = document.getElementById('scr');
+      if (!document.fullscreenElement) {
+        scr.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen();
+      }
+    }
+
+    function runSelfCheck() {
+      const slotsCount = document.querySelectorAll('#menu .gbtn').length;
+      const customCount = Object.keys(getCustomGames()).length;
+      const cv = document.getElementById('cv');
+      const hasCanvas = !!(cv && cv.getContext);
+      const hasGamesJs = typeof window.GAMES !== 'undefined';
+      let storageOk = false;
+      try {
+        localStorage.setItem('_pp_test', '1');
+        localStorage.removeItem('_pp_test');
+        storageOk = true;
+      } catch (e) {}
+
+      document.getElementById('check-results').innerHTML = `
+        <div>• <strong>UI Theme:</strong> <span style="color:#93c5fd">Navy & Black Active</span></div>
+        <div>• <strong>Game Slots Found:</strong> <span style="color:#93c5fd">${slotsCount} / 20</span></div>
+        <div>• <strong>Loaded Game Files:</strong> <span style="color:#93c5fd">${customCount} slot(s) saved</span></div>
+        <div>• <strong>Arcade Screen:</strong> <span style="color:#93c5fd">${hasCanvas ? 'OK (400x400)' : 'Missing'}</span></div>
+        <div>• <strong>Save Storage:</strong> <span style="color:#93c5fd">${storageOk ? 'OK (Ready)' : 'Blocked'}</span></div>
+        <div>• <strong>games.js Linked:</strong> <span style="color:${hasGamesJs ? '#4ade80' : '#facc15'}">${hasGamesJs ? 'Connected' : 'Optional (Using File Loader)'}</span></div>
+      `;
+      document.getElementById('check-modal').style.display = 'flex';
+    }
+
+    // Boot UI on page load
+    updateSlotButtonsUI();
+    renderSlotContent(0);
+  </script>
+  <script src="games.js"></script>
+</body>
+</html>
